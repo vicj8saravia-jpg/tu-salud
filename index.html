@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Cuidado | Hidratación Inteligente</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+            font-family:Arial,sans-serif;
+        }
+
+        body{
+            background:linear-gradient(135deg,#4facfe,#00f2fe);
+            min-height:100vh;
+            padding:20px;
+            transition:0.3s;
+        }
+
+        body.oscuro{
+            background:#121212;
+            color:white;
+        }
+
+        .contenedor{
+            max-width:900px;
+            margin:auto;
+        }
+
+        .tarjeta{
+            background:white;
+            border-radius:20px;
+            padding:25px;
+            margin-bottom:20px;
+            box-shadow:0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        body.oscuro .tarjeta{
+            background:#1f1f1f;
+        }
+
+        h1,h2{
+            text-align:center;
+            margin-bottom:15px;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:15px;
+        }
+
+        input,select{
+            width:100%;
+            padding:12px;
+            border-radius:10px;
+            border:1px solid #ccc;
+            margin-top:5px;
+        }
+
+        button{
+            border:none;
+            border-radius:10px;
+            padding:12px 15px;
+            cursor:pointer;
+            font-size:16px;
+            margin:5px;
+        }
+
+        .principal{
+            background:#00a8ff;
+            color:white;
+        }
+
+        .secundario{
+            background:#636e72;
+            color:white;
+        }
+
+        .agua{
+            background:#00cec9;
+            color:white;
+        }
+
+        .barra{
+            width:100%;
+            height:35px;
+            background:#dfe6e9;
+            border-radius:30px;
+            overflow:hidden;
+            margin:15px 0;
+        }
+
+        .progreso{
+            height:100%;
+            width:0%;
+            background:#0984e3;
+            transition:0.4s;
+        }
+
+        .centrado{
+            text-align:center;
+        }
+
+        .frase{
+            font-style:italic;
+            margin-top:10px;
+        }
+
+        canvas{
+            max-height:350px;
+        }
+
+        @media(max-width:600px){
+            button{
+                width:100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="tarjeta">
+        <h1>💧 Tu Cuidado</h1>
+        <p class="centrado">
+            Calcula tu hidratación diaria y lleva un control inteligente.
+        </p>
+    </div>
+
+    <div class="tarjeta">
+
+        <h2>Datos personales</h2>
+
+        <div class="grid">
+
+            <div>
+                <label>Sexo</label>
+                <select id="sexo">
+                    <option value="">Selecciona</option>
+                    <option value="hombre">Hombre</option>
+                    <option value="mujer">Mujer</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Edad</label>
+                <input type="number" id="edad">
+            </div>
+
+            <div>
+                <label>Peso (kg)</label>
+                <input type="number" id="peso">
+            </div>
+
+            <div>
+                <label>Altura (cm)</label>
+                <input type="number" id="altura">
+            </div>
+
+            <div>
+                <label>Actividad física</label>
+                <select id="actividad">
+                    <option value="0">Sedentario</option>
+                    <option value="250">Ligera</option>
+                    <option value="500">Moderada</option>
+                    <option value="750">Intensa</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Clima</label>
+                <select id="clima">
+                    <option value="0">Frío</option>
+                    <option value="250">Templado</option>
+                    <option value="500">Caluroso</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="centrado" style="margin-top:20px;">
+            <button class="principal" onclick="calcularMeta()">
+                Calcular hidratación
+            </button>
+
+            <button class="secundario" onclick="modoOscuro()">
+                Cambiar tema
+            </button>
+        </div>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <h2>Tu meta diaria</h2>
+
+        <h1 id="metaTexto">0 litros</h1>
+
+        <div class="barra">
+            <div class="progreso" id="progreso"></div>
+        </div>
+
+        <div class="centrado">
+            <h3 id="consumoTexto">0 ml / 0 ml</h3>
+
+            <p class="frase" id="frase">
+                Cada vaso cuenta para tu bienestar.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <h2>Registrar agua</h2>
+
+        <div class="centrado">
+
+            <button class="agua" onclick="agregarAgua(250)">
+                + 250 ml
+            </button>
+
+            <button class="agua" onclick="agregarAgua(500)">
+                + 500 ml
+            </button>
+
+            <button class="agua" onclick="agregarAgua(750)">
+                + 750 ml
+            </button>
+
+            <button class="secundario" onclick="reiniciarDia()">
+                Reiniciar día
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <h2>Historial</h2>
+
+        <canvas id="grafica"></canvas>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+let meta = parseInt(localStorage.getItem("meta")) || 0;
+let consumido = parseInt(localStorage.getItem("consumido")) || 0;
+
+const frases = [
+    "Cada vaso cuenta para tu bienestar 💧",
+    "Mantenerte hidratado mejora tu concentración 🧠",
+    "Tu cuerpo te agradecerá este hábito 🌟",
+    "La hidratación es una inversión en tu salud ❤️",
+    "¡Vas muy bien, sigue así! 🚰"
+];
+
+let grafica;
+
+window.onload = function () {
+
+    verificarNuevoDia();
+
+    actualizarPantalla();
+
+    cargarGrafica();
+
+    if ("Notification" in window &&
+        Notification.permission !== "granted") {
+
+        Notification.requestPermission();
+    }
+
+    iniciarRecordatorios();
+};
+
+function calcularMeta() {
+
+    const sexo = document.getElementById("sexo").value;
+    const edad = parseInt(document.getElementById("edad").value);
+    const peso = parseFloat(document.getElementById("peso").value);
+    const actividad = parseInt(
+        document.getElementById("actividad").value
+    );
+
+    const clima = parseInt(
+        document.getElementById("clima").value
+    );
+
+    if (!sexo || !edad || !peso) {
+
+        alert("Completa todos los campos.");
+
+        return;
+    }
+
+    let mlPorKg;
+
+    if (edad <= 30) {
+
+        mlPorKg = 40;
+
+    } else if (edad <= 55) {
+
+        mlPorKg = 35;
+
+    } else if (edad <= 75) {
+
+        mlPorKg = 30;
+
+    } else {
+
+        mlPorKg = 25;
+    }
+
+    meta = peso * mlPorKg;
+
+    meta += actividad;
+
+    meta += clima;
+
+    if (sexo === "hombre") {
+
+        meta += 250;
+    }
+
+    meta = Math.round(meta);
+
+    consumido = 0;
+
+    localStorage.setItem("meta", meta);
+    localStorage.setItem("consumido", consumido);
+
+    actualizarPantalla();
+
+    alert(
+        "Tu meta diaria es de " +
+        (meta / 1000).toFixed(1) +
+        " litros."
+    );
+}
+
+function agregarAgua(cantidad) {
+
+    if (meta === 0) {
+
+        alert("Primero calcula tu meta.");
+
+        return;
+    }
+
+    consumido += cantidad;
+
+    localStorage.setItem(
+        "consumido",
+        consumido
+    );
+
+    actualizarPantalla();
+
+    guardarHistorial();
+
+    cambiarFrase();
+}
+
+function actualizarPantalla() {
+
+    document.getElementById("metaTexto")
+        .textContent =
+        (meta / 1000).toFixed(1) + " litros";
+
+    document.getElementById("consumoTexto")
+        .textContent =
+        consumido + " ml / " +
+        meta + " ml";
+
+    let porcentaje = 0;
+
+    if (meta > 0) {
+
+        porcentaje =
+            (consumido / meta) * 100;
+    }
+
+    if (porcentaje > 100) {
+
+        porcentaje = 100;
+    }
+
+    document.getElementById("progreso")
+        .style.width =
+        porcentaje + "%";
+}
+
+function reiniciarDia() {
+
+    if (
+        confirm(
+            "¿Seguro que deseas reiniciar?"
+        )
+    ) {
+
+        consumido = 0;
+
+        localStorage.setItem(
+            "consumido",
+            consumido
+        );
+
+        actualizarPantalla();
+    }
+}
+
+function guardarHistorial() {
+
+    let historial = JSON.parse(
+        localStorage.getItem("historial")
+    ) || [];
+
+    const fecha =
+        new Date().toLocaleDateString();
+
+    const existente =
+        historial.find(
+            item => item.fecha === fecha
+        );
+
+    if (existente) {
+
+        existente.ml = consumido;
+
+    } else {
+
+        historial.push({
+            fecha: fecha,
+            ml: consumido
+        });
+    }
+
+    if (historial.length > 30) {
+
+        historial.shift();
+    }
+
+    localStorage.setItem(
+        "historial",
+        JSON.stringify(historial)
+    );
+
+    cargarGrafica();
+}
+
+function cargarGrafica() {
+
+    const historial = JSON.parse(
+        localStorage.getItem("historial")
+    ) || [];
+
+    const etiquetas =
+        historial.map(
+            item => item.fecha
+        );
+
+    const datos =
+        historial.map(
+            item => item.ml
+        );
+
+    const ctx =
+        document.getElementById("grafica");
+
+    if (!ctx) return;
+
+    if (grafica) {
+
+        grafica.destroy();
+    }
+
+    grafica = new Chart(ctx, {
+
+        type: "line",
+
+        data: {
+
+            labels: etiquetas,
+
+            datasets: [{
+
+                label:
+                    "Consumo diario (ml)",
+
+                data: datos,
+
+                borderWidth: 3,
+
+                fill: false
+            }]
+        },
+
+        options: {
+
+            responsive: true
+        }
+    });
+}
+
+function cambiarFrase() {
+
+    document.getElementById("frase")
+        .textContent =
+        frases[
+            Math.floor(
+                Math.random() *
+                frases.length
+            )
+        ];
+}
+
+function verificarNuevoDia() {
+
+    const hoy =
+        new Date().toDateString();
+
+    const ultimo =
+        localStorage.getItem(
+            "ultimaFecha"
+        );
+
+    if (ultimo !== hoy) {
+
+        consumido = 0;
+
+        localStorage.setItem(
+            "consumido",
+            consumido
+        );
+
+        localStorage.setItem(
+            "ultimaFecha",
+            hoy
+        );
+    }
+}
+
+function iniciarRecordatorios() {
+
+    setInterval(function () {
+
+        if (
+            Notification.permission ===
+            "granted"
+        ) {
+
+            new Notification(
+                "💧 Hora de beber agua",
+                {
+                    body:
+                    "Tu cuerpo necesita mantenerse hidratado."
+                }
+            );
+        }
+
+    }, 7200000); // cada 2 horas
+}
